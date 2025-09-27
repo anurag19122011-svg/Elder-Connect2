@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Elder Connect — Friendly Chat for Seniors</title>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--muted:#6b7280;--accent:#2563eb;--accent-2:#7c3aed}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#0b1220}
+.container{max-width:980px;margin:20px auto;padding:16px}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px}
+h1{margin:0;font-size:20px}
+.tag{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:16px}
+.card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(12,18,30,0.06)}
+.small{font-size:13px;color:var(--muted)}
+.btn{background:var(--accent);color:#fff;padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+.ghost{background:transparent;border:1px solid #e6e9ef;padding:8px;border-radius:8px}
+.form-row{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+input[type=text],select,textarea{padding:10px;border-radius:8px;border:1px solid #e6e9ef;font-size:14px}
+label{font-weight:600;font-size:14px}
+.profiles{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.profile{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;border:1px dashed #eef2ff}
+.avatar{width:52px;height:52px;border-radius:10px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-weight:700}
+.chat-list{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding:6px}
+.message{max-width:78%;padding:9px 12px;border-radius:12px;line-height:1.35}
+.msg-me{align-self:flex-end;background:#e0f2fe}
+.msg-them{align-self:flex-start;background:#f3f4f6}
+.notice{background:#fff7ed;border-left:4px solid #f59e0b;padding:10px;border-radius:8px}
+.switch{display:flex;gap:8px;align-items:center}
+.footer{margin-top:12px;font-size:13px;color:var(--muted)}
+.footer a{color:var(--accent)}
+.copy-row{display:flex;gap:8px;align-items:center;margin-top:6px}
+.kv{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.badge{background:#eef2ff;color:var(--accent);padding:6px 8px;border-radius:8px;font-weight:700}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo">C</div>
+    <div>
+      <h1>Elder Connect</h1>
+      <div class="tag">A simple, safe place for seniors to find friends by shared interests</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card" id="onboardCard">
+        <h2>Welcome — Let's get to know you</h2>
+        <p class="small">Answer 10 quick questions to help us match you with people who share your hobbies and schedule.</p>
+
+        <form id="surveyForm">
+          <div class="form-row">
+            <label>1. Full name (or nickname)</label>
+            <input type="text" id="q_name" required placeholder="e.g. Raj, Meera" />
+          </div>
+
+          <div class="form-row">
+            <label>2. Age</label>
+            <input type="text" id="q_age" required placeholder="e.g. 72" />
+          </div>
+
+          <div class="form-row">
+            <label>3. Personality (choose up to 2)</label>
+            <select id="q_personality" multiple size="3">
+              <option>Friendly</option>
+              <option>Quiet</option>
+              <option>Talkative</option>
+              <option>Calm</option>
+              <option>Curious</option>
+            </select>
+            <div class="small">Hold Ctrl (or Cmd) to select multiple.</div>
+          </div>
+
+          <div class="form-row">
+            <label>4. Hobbies / Interests (comma-separated)</label>
+            <input type="text" id="q_hobbies" placeholder="e.g. gardening, chess, old movies"/>
+          </div>
+
+          <div class="form-row">
+            <label>5. Lifestyle / Mobility</label>
+            <select id="q_lifestyle">
+              <option>Independent at home</option>
+              <option>Lives in old-age home</option>
+              <option>Requires assistance</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label>6. Languages spoken</label>
+            <input type="text" id="q_lang" placeholder="e.g. Hindi, English, Bengali" />
+          </div>
+
+          <div class="form-row">
+            <label>7. Best time to chat</label>
+            <select id="q_time">
+              <option>Morning (6–10)</option>
+              <option>Midday (10–14)</option>
+              <option>Afternoon (14–18)</option>
+              <option>Evening (18–22)</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label>8. How often would you like to chat?</label>
+            <select id="q_freq">
+              <option>Daily</option>
+              <option>Few times a week</option>
+              <option>Weekly</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label>9. Short bio — tell others about you</label>
+            <textarea id="q_bio" rows="3" placeholder="A little about yourself"></textarea>
+          </div>
+
+          <div class="form-row">
+            <label>10. WhatsApp number (optional)</label>
+            <input type="text" id="q_whatsapp" placeholder="+91 98765 43210 (optional)" />
+            <div class="small">We will only use this number if you consent to join a WhatsApp group. You can change it later.</div>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+            <label style="margin:0;display:flex;align-items:center;gap:8px">
+              <input type="checkbox" id="consent" /> I consent to share my WhatsApp number to join groups.
+            </label>
+            <button type="submit" class="btn">Save & Find Matches</button>
+            <button type="button" id="clearBtn" class="ghost">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" style="margin-top:12px" id="matchesCard" class="hidden">
+        <h2>Suggested Matches & Groups</h2>
+        <p class="small">Based on your answers, we suggest groups you might like.</p>
+        <div id="matchesList" class="profiles"></div>
+        <div id="noMatches" class="small hidden">No matches found yet. Try expanding your hobbies.</div>
+      </div>
+
+    </div>
+
+    <div>
+      <div class="card">
+        <h3>Your Profile</h3>
+        <div id="profileView">
+          <div class="kv"><div class="small">Not yet created</div><div class="badge">New</div></div>
+          <div class="small" style="margin-top:8px">Fill the survey to create your profile. Your data stays only on your device unless you consent to share your WhatsApp number.</div>
+        </div>
+        <div style="margin-top:12px">
+          <h4>Privacy & Consent</h4>
+          <p class="small">We clearly ask for consent before using or sharing your WhatsApp number. You can opt out at any time. This demo stores data locally in your browser (no server) so you remain in control.</p>
+          <div class="copy-row">
+            <button id="downloadBtn" class="btn">Download Elder Connect</button>
+            <button id="exportBtn" class="ghost">Export profile (JSON)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h4>Quick Tips</h4>
+        <ul class="small">
+          <li>Be honest and add hobbies — it helps better matches.</li>
+          <li>Only share WhatsApp if you want to join groups.</li>
+          <li>If you are an organizer, you can create groups for activities.</li>
+        </ul>
+        <div class="footer">Built as a simple demo. To make this live for many users you'd add a secure server and moderation tools.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const form = document.getElementById('surveyForm');
+  const clearBtn = document.getElementById('clearBtn');
+  const matchesList = document.getElementById('matchesList');
+  const matchesCard = document.getElementById('matchesCard');
+  const noMatches = document.getElementById('noMatches');
+  const profileView = document.getElementById('profileView');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const exportBtn = document.getElementById('exportBtn');
+
+  function getSaved(){
+    try{
+      const raw = localStorage.getItem('elder_connect_profile');
+      return raw? JSON.parse(raw) : null;
+    }catch(e){return null}
+  }
+  function saveProfile(p){
+    localStorage.setItem('elder_connect_profile', JSON.stringify(p));
+  }
+  function clearProfile(){
+    localStorage.removeItem('elder_connect_profile');
+    renderProfile();
+    matchesList.innerHTML='';
+    matchesCard.classList.add('hidden');
+  }
+
+  function renderProfile(){
+    const p = getSaved();
+    if(!p){
+      profileView.innerHTML = '<div class="kv"><div class="small">No profile yet</div><div class="badge">New</div></div><div class="small" style="margin-top:8px">Complete the survey on the left to create your profile.</div>';
+      return;
+    }
+    profileView.innerHTML = `
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="avatar">${escapeHtml((p.name||'')[0]||'U')}</div>
+        <div style="flex:1">
+          <div style="font-weight:700">${escapeHtml(p.name||'')}</div>
+          <div class="small">${escapeHtml(p.age||'')} • ${escapeHtml(p.lang||'')}</div>
+        </div>
+      </div>
+      <div style="margin-top:8px" class="small">${escapeHtml(p.bio||'')}</div>
+      <div style="margin-top:12px">
+        <div class="small"><strong>Hobbies:</strong> ${escapeHtml(p.hobbies||'')}</div>
+        <div class="small"><strong>Best time:</strong> ${escapeHtml(p.time||'')} • <strong>Frequency:</strong> ${escapeHtml(p.freq||'')}</div>
+        <div class="small" style="margin-top:8px"><strong>WhatsApp:</strong> ${p.whatsapp?escapeHtml(p.whatsapp):'<em>Not shared</em>'}</div>
+      </div>
+    `;
+  }
+
+  function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  function suggestGroups(profile){
+    const hobbies = (profile.hobbies||'').split(',').map(s=>s.trim()).filter(Boolean);
+    if(hobbies.length===0) return [];
+    const groups = hobbies.slice(0,4).map((h,idx)=>({
+      id: 'group-'+idx,
+      title: (h.length>20? h.slice(0,18)+'...' : h) + ' Lovers',
+      hobby: h,
+      members: Math.floor(Math.random()*8)+2
+    }));
+    return groups;
+  }
+
+  function renderMatches(profile){
+    const groups = suggestGroups(profile);
+    matchesList.innerHTML = '';
+    if(groups.length===0){
+      noMatches.classList.remove('hidden');
+      matchesCard.classList.add('hidden');
+      return;
+    }
+    noMatches.classList.add('hidden');
+    matchesCard.classList.remove('hidden');
+    groups.forEach(g=>{
+      const el = document.createElement('div');
+      el.className='profile';
+      el.innerHTML = `<div class="avatar">${escapeHtml((g.hobby||'G')[0]||'G')}</div>
+        <div class="meta">
+          <h3 style="margin:0">${escapeHtml(g.title)}</h3>
+          <p class="small">About: People who enjoy ${escapeHtml(g.hobby)} — ${g.members} members</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <button class="btn joinBtn" data-hobby="${escapeHtml(g.hobby)}">Join (WhatsApp)</button>
+          <button class="ghost previewBtn">Preview</button>
+        </div>`;
+      matchesList.appendChild(el);
+    });
+
+    matchesList.querySelectorAll('.joinBtn').forEach(b=>{
+      b.addEventListener('click', ()=> {
+        const hobby = b.getAttribute('data-hobby') || 'interest';
+        handleJoinGroup(profile, hobby);
+      });
+    });
+    matchesList.querySelectorAll('.previewBtn').forEach(b=>{
+      b.addEventListener('click', (ev)=>{
+        const node = ev.target.closest('.profile');
+        alert(node.querySelector('h3').innerText + "\n\n"+ node.querySelector('.small').innerText);
+      });
+    });
+  }
+
+  function handleJoinGroup(profile, hobby){
+    if(!profile.whatsapp || !profile.consent){
+      const ok = confirm('You have not shared a WhatsApp number or given consent.\nWould you like to add your number and give consent now?');
+      if(!ok) return;
+      document.getElementById('q_whatsapp').value = profile.whatsapp||'';
+      document.getElementById('consent').checked = !!profile.consent;
+      window.scrollTo({top:0,behavior:'smooth'});
+      return;
+    }
+    const message = encodeURIComponent('Hello, I would like to join the "' + hobby + '" group. My name: ' + profile.name + '.');
+    const waUrl = 'https://wa.me/?text=' + message;
+    if(confirm('This will open WhatsApp in a new tab/window so you can join or message an organizer. Open WhatsApp?')){
+      window.open(waUrl, '_blank');
+    }
+  }
+
+  renderProfile();
+  const saved = getSaved();
+  if(saved) renderMatches(saved);
+
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    const p = {
+      name: document.getElementById('q_name').value.trim(),
+      age: document.getElementById('q_age').value.trim(),
+      personality: Array.from(document.getElementById('q_personality').selectedOptions).map(o=>o.value),
+      hobbies: document.getElementById('q_hobbies').value.trim(),
+      lifestyle: document.getElementById('q_lifestyle').value,
+      lang: document.getElementById('q_lang').value.trim(),
+      time: document.getElementById('q_time').value,
+      freq: document.getElementById('q_freq').value,
+      bio: document.getElementById('q_bio').value.trim(),
+      whatsapp: document.getElementById('q_whatsapp').value.trim(),
+      consent: document.getElementById('consent').checked,
+      created: new Date().toISOString()
+    };
+    if(!p.name || !p.age){ alert('Please provide at least a name and age.'); return; }
+    saveProfile(p);
+    renderProfile();
+    renderMatches(p);
+    alert('Profile saved locally. If you consented, you can join or share WhatsApp groups from the suggestions.');
+  });
+
+  clearBtn.addEventListener('click', function(){ if(confirm('Clear stored profile?')) clearProfile(); });
+
+  downloadBtn.addEventListener('click', function(){
+    const htmlText = document.documentElement.outerHTML;
+    const blob = new Blob([htmlText], {type: 'text/html'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'elder_connect.html'; // updated filename
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  exportBtn.addEventListener('click', function(){
+    const p = getSaved();
+    if(!p){ alert('No profile saved yet.'); return; }
+    const blob = new Blob([JSON.stringify(p, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'elder_connect_profile.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  (function prefill(){
+    const p = getSaved();
+    if(!p) return;
+    document.getElementById('q_name').value = p.name || '';
+    document.getElementById('q_age').value = p.age || '';
+    const select = document.getElementById('q_personality');
+    Array.from(select.options).forEach(o=> o.selected = p.personality && p.personality.includes(o.value));
+    document.getElementById('q_hobbies').value = p.hobbies || '';
+    document.getElementById('q_lifestyle').value = p.lifestyle || '';
+    document.getElementById('q_lang').value = p.lang || '';
+    document.getElementById('q_time').value = p.time || '';
+    document.getElementById('q_freq').value = p.freq || '';
+    document.getElementById('q_bio').value = p.bio || '';
+    document.getElementById('q_whatsapp').value = p.whatsapp || '';
+    document.getElementById('consent').checked = !!p.consent;
+  })();
+
+})();
+</script>
+</body>
+</html>
+
